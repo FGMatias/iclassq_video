@@ -1,5 +1,6 @@
 package com.iclass.video.dto.response.branch;
 
+import com.iclass.video.dto.response.advertisement.AdvertisementInfoDTO;
 import com.iclass.video.dto.response.area.AreaResponseDTO;
 import com.iclass.video.dto.response.device.DeviceInfoDTO;
 import com.iclass.video.dto.response.user.UserResponseDTO;
@@ -26,6 +27,7 @@ public class BranchDetailDTO {
     private List<UserResponseDTO> administrators;
     private List<AreaResponseDTO> areas;
     private List<DeviceInfoDTO> devices;
+    private List<AdvertisementInfoDTO> advertisements;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

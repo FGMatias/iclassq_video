@@ -2,24 +2,21 @@ package com.iclass.video.service.impl;
 
 import com.iclass.video.dto.request.area.CreateAreaDTO;
 import com.iclass.video.dto.request.area.UpdateAreaDTO;
+import com.iclass.video.dto.response.advertisement.AdvertisementSimpleDTO;
 import com.iclass.video.dto.response.area.AreaDetailDTO;
 import com.iclass.video.dto.response.area.AreaResponseDTO;
-import com.iclass.video.entity.Area;
-import com.iclass.video.entity.AreaVideo;
-import com.iclass.video.entity.Branch;
-import com.iclass.video.entity.DeviceArea;
+import com.iclass.video.entity.*;
 import com.iclass.video.exception.DuplicateEntityException;
 import com.iclass.video.exception.ResourceNotFoundException;
+import com.iclass.video.mapper.AdvertisementMapper;
 import com.iclass.video.mapper.AreaMapper;
-import com.iclass.video.repository.AreaRepository;
-import com.iclass.video.repository.AreaVideoRepository;
-import com.iclass.video.repository.BranchRepository;
-import com.iclass.video.repository.DeviceAreaRepository;
+import com.iclass.video.repository.*;
 import com.iclass.video.service.AreaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,6 +27,8 @@ public class AreaServiceImpl implements AreaService {
     private final AreaVideoRepository areaVideoRepository;
     private final DeviceAreaRepository deviceAreaRepository;
     private final AreaMapper areaMapper;
+    private final AreaAdvertisementRepository areaAdvertisementRepository;
+    private final AdvertisementMapper advertisementMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -101,8 +100,10 @@ public class AreaServiceImpl implements AreaService {
 
         List<AreaVideo> areaVideos = areaVideoRepository.findByAreaWithVideos(id);
         List<DeviceArea> currentDevices = deviceAreaRepository.findCurrentByAreaId(id);
+        List<AreaAdvertisement> areaAdvertisements = areaAdvertisementRepository.findByAreaWithAdvertisements(id);
+        List<AdvertisementSimpleDTO> advertisements = advertisementMapper.toSimpleDTOList(areaAdvertisements);
 
-        return areaMapper.toDetailDTO(area, areaVideos, currentDevices);
+        return areaMapper.toDetailDTO(area, areaVideos, currentDevices, advertisements);
     }
 
     @Override

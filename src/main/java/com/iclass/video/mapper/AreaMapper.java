@@ -2,14 +2,12 @@ package com.iclass.video.mapper;
 
 import com.iclass.video.dto.request.area.CreateAreaDTO;
 import com.iclass.video.dto.request.area.UpdateAreaDTO;
+import com.iclass.video.dto.response.advertisement.AdvertisementSimpleDTO;
 import com.iclass.video.dto.response.area.AreaDetailDTO;
 import com.iclass.video.dto.response.area.AreaResponseDTO;
 import com.iclass.video.dto.response.device.DeviceInfoDTO;
 import com.iclass.video.dto.response.video.VideoSimpleDTO;
-import com.iclass.video.entity.Area;
-import com.iclass.video.entity.AreaVideo;
-import com.iclass.video.entity.Branch;
-import com.iclass.video.entity.DeviceArea;
+import com.iclass.video.entity.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -54,7 +52,8 @@ public class AreaMapper {
     public AreaDetailDTO toDetailDTO(
             Area area,
             List<AreaVideo> areaVideos,
-            List<DeviceArea> currentDevices
+            List<DeviceArea> currentDevices,
+            List<AdvertisementSimpleDTO> advertisements
     ) {
         List<VideoSimpleDTO> playlist = areaVideos.stream()
                 .sorted(Comparator.comparing(AreaVideo::getOrden))
@@ -100,8 +99,10 @@ public class AreaMapper {
                 .totalVideos(playlist.size())
                 .totalDevices(devices.size())
                 .totalDuration(totalDuration)
+                .totalAdvertisements(advertisements.size())
                 .playlist(playlist)
                 .devices(devices)
+                .advertisements(advertisements)
                 .createdAt(area.getCreatedAt())
                 .updatedAt(area.getUpdatedAt())
                 .build();

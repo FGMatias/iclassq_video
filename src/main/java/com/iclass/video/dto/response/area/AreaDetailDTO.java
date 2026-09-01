@@ -1,5 +1,6 @@
 package com.iclass.video.dto.response.area;
 
+import com.iclass.video.dto.response.advertisement.AdvertisementSimpleDTO;
 import com.iclass.video.dto.response.device.DeviceInfoDTO;
 import com.iclass.video.dto.response.video.VideoSimpleDTO;
 import lombok.AllArgsConstructor;
@@ -26,8 +27,10 @@ public class AreaDetailDTO {
     private Integer totalVideos;
     private Integer totalDevices;
     private Integer totalDuration;
+    private Integer totalAdvertisements;
     private List<VideoSimpleDTO> playlist;
     private List<DeviceInfoDTO> devices;
+    private List<AdvertisementSimpleDTO> advertisements;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

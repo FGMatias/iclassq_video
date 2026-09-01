@@ -2,6 +2,7 @@ package com.iclass.video.mapper;
 
 import com.iclass.video.dto.request.branch.CreateBranchDTO;
 import com.iclass.video.dto.request.branch.UpdateBranchDTO;
+import com.iclass.video.dto.response.advertisement.AdvertisementInfoDTO;
 import com.iclass.video.dto.response.area.AreaResponseDTO;
 import com.iclass.video.dto.response.branch.BranchDetailDTO;
 import com.iclass.video.dto.response.branch.BranchResponseDTO;
@@ -52,7 +53,8 @@ public class BranchMapper {
             Branch branch,
             List<UserResponseDTO> administrators,
             List<AreaResponseDTO> areas,
-            List<DeviceInfoDTO> devices
+            List<DeviceInfoDTO> devices,
+            List<AdvertisementInfoDTO> advertisements
     ) {
         return BranchDetailDTO.builder()
                 .id(branch.getId())
@@ -67,6 +69,7 @@ public class BranchMapper {
                 .administrators(administrators)
                 .areas(areas)
                 .devices(devices)
+                .advertisements(advertisements)
                 .build();
     }
 

@@ -3,6 +3,7 @@ package com.iclass.video.service.impl;
 import com.iclass.video.constants.RoleConstants;
 import com.iclass.video.dto.request.branch.CreateBranchDTO;
 import com.iclass.video.dto.request.branch.UpdateBranchDTO;
+import com.iclass.video.dto.response.advertisement.AdvertisementInfoDTO;
 import com.iclass.video.dto.response.area.AreaResponseDTO;
 import com.iclass.video.dto.response.branch.BranchDetailDTO;
 import com.iclass.video.dto.response.branch.BranchResponseDTO;
@@ -11,10 +12,7 @@ import com.iclass.video.dto.response.user.UserResponseDTO;
 import com.iclass.video.entity.*;
 import com.iclass.video.exception.DuplicateEntityException;
 import com.iclass.video.exception.ResourceNotFoundException;
-import com.iclass.video.mapper.AreaMapper;
-import com.iclass.video.mapper.BranchMapper;
-import com.iclass.video.mapper.DeviceMapper;
-import com.iclass.video.mapper.UserMapper;
+import com.iclass.video.mapper.*;
 import com.iclass.video.repository.*;
 import com.iclass.video.service.BranchService;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +36,8 @@ public class BranchServiceImpl implements BranchService {
     private final UserMapper userMapper;
     private final AreaMapper areaMapper;
     private final DeviceMapper deviceMapper;
+    private final AreaAdvertisementRepository areaAdvertisementRepository;
+    private final AdvertisementMapper advertisementMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -121,8 +121,10 @@ public class BranchServiceImpl implements BranchService {
                         da -> da.getArea().getName()
                 ));
         List<DeviceInfoDTO> deviceInfos = deviceMapper.toDeviceInfoList(devices, deviceAreaMap);
+        List<AreaAdvertisement> currentAdvertisements = areaAdvertisementRepository.findCurrentByBranchId(id);
+        List<AdvertisementInfoDTO> advertisementInfos = advertisementMapper.toInfoDTOList(currentAdvertisements);
 
-        return branchMapper.toDetailDTO(branch, administrators, areaDTOs, deviceInfos);
+        return branchMapper.toDetailDTO(branch, administrators, areaDTOs, deviceInfos, advertisementInfos);
     }
 
     @Override
