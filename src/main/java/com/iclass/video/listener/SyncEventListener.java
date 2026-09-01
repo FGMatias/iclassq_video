@@ -6,10 +6,7 @@ import com.iclass.video.entity.SystemConfig;
 import com.iclass.video.entity.User;
 import com.iclass.video.enums.SyncEventType;
 import com.iclass.video.enums.TargetType;
-import com.iclass.video.event.BranchConfigChangedEvent;
-import com.iclass.video.event.DeviceDisabledEvent;
-import com.iclass.video.event.DeviceReassignedEvent;
-import com.iclass.video.event.PlayListChangedEvent;
+import com.iclass.video.event.*;
 import com.iclass.video.repository.PendingSyncEventRepository;
 import com.iclass.video.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -99,6 +96,24 @@ public class SyncEventListener {
                 TargetType.DEVICE,
                 event.getDeviceId(),
                 null,
+                event.getUserId()
+        );
+    }
+
+    @EventListener
+    @Async
+    @Transactional
+    public void handleAdvertisementChanged(AdvertisementChangedEvent event) {
+        log.info("Evento: Anuncios cambiados en área {}", event.getAreaId());
+
+        Map<String, Object> eventData = new HashMap<>();
+        eventData.put("areaId", event.getAreaId());
+
+        createPendingEvent(
+                SyncEventType.ADVERTISEMENT_CHANGED,
+                TargetType.AREA,
+                event.getAreaId(),
+                eventData,
                 event.getUserId()
         );
     }
