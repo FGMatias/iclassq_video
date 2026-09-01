@@ -2,6 +2,7 @@ package com.iclass.video.mapper;
 
 import com.iclass.video.dto.request.device.CreateDeviceDTO;
 import com.iclass.video.dto.request.device.UpdateDeviceDTO;
+import com.iclass.video.dto.response.advertisement.AdvertisementSimpleDTO;
 import com.iclass.video.dto.response.device.DeviceAuthResponseDTO;
 import com.iclass.video.dto.response.device.DeviceInfoDTO;
 import com.iclass.video.dto.response.device.DeviceResponseDTO;
@@ -110,6 +111,7 @@ public class DeviceMapper {
             Device device,
             DeviceArea currentAssignment,
             List<AreaVideo> areaVideos,
+            List<AreaAdvertisement> areaAdvertisements,
             String token,
             Integer volume,
             Integer syncInterval,
@@ -134,6 +136,20 @@ public class DeviceMapper {
                         .build())
                 .collect(Collectors.toList());
 
+        List<AdvertisementSimpleDTO> advertisements = areaAdvertisements.stream()
+                .sorted(Comparator.comparing(AreaAdvertisement::getOrden))
+                .map(aa -> AdvertisementSimpleDTO.builder()
+                        .id(aa.getAdvertisement().getId())
+                        .title(aa.getAdvertisement().getTitle())
+                        .description(aa.getAdvertisement().getDescription())
+                        .eventDate(aa.getAdvertisement().getEventDate())
+                        .eventTime(aa.getAdvertisement().getEventTime())
+                        .startDate(aa.getStartDate())
+                        .endDate(aa.getEndDate())
+                        .orden(aa.getOrden())
+                        .build())
+                .collect(Collectors.toList());
+
         return DeviceAuthResponseDTO.builder()
                 .token(token)
                 .type("Bearer")
@@ -154,6 +170,7 @@ public class DeviceMapper {
                         .volume(volume)
                         .build())
                 .playlist(playlist)
+                .advertisements(advertisements)
                 .lastSync(device.getLastSync())
                 .build();
     }
@@ -175,6 +192,7 @@ public class DeviceMapper {
 
     public DeviceSyncResponseDTO toSyncResponseDTO(
             List<AreaVideo> areaVideos,
+            List<AreaAdvertisement> areaAdvertisements,
             Integer volume,
             Integer syncInterval,
             Boolean autoPlay,
@@ -192,6 +210,20 @@ public class DeviceMapper {
                         .orden(av.getOrden())
                         .fileSize(av.getVideo().getFileSize())
                         .checksum(av.getVideo().getChecksum())
+                        .build())
+                .collect(Collectors.toList());
+
+        List<DeviceSyncResponseDTO.AdvertisementSyncInfo> advertisements = areaAdvertisements.stream()
+                .sorted(Comparator.comparing(AreaAdvertisement::getOrden))
+                .map(aa -> DeviceSyncResponseDTO.AdvertisementSyncInfo.builder()
+                        .id(aa.getAdvertisement().getId())
+                        .title(aa.getAdvertisement().getTitle())
+                        .description(aa.getAdvertisement().getDescription())
+                        .eventDate(aa.getAdvertisement().getEventDate())
+                        .eventTime(aa.getAdvertisement().getEventTime())
+                        .startDate(aa.getStartDate())
+                        .endDate(aa.getEndDate())
+                        .orden(aa.getOrden())
                         .build())
                 .collect(Collectors.toList());
 
@@ -214,6 +246,7 @@ public class DeviceMapper {
         return DeviceSyncResponseDTO.builder()
                 .serverTime(LocalDateTime.now())
                 .playlist(playlist)
+                .advertisements(advertisements)
                 .config(config)
                 .pendingEvents(events)
                 .build();
@@ -229,6 +262,8 @@ public class DeviceMapper {
                 return "El dispositivo fue reasignado a otra área";
             case DEVICE_DISABLED:
                 return "El dispositivo ha sido desactivado";
+            case ADVERTISEMENT_CHANGED:
+                return "Los anuncios del área han sido modificados";
             default:
                 return "Evento desconocido";
         }

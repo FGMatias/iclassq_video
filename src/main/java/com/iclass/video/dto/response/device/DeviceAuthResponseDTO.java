@@ -1,5 +1,6 @@
 package com.iclass.video.dto.response.device;
 
+import com.iclass.video.dto.response.advertisement.AdvertisementSimpleDTO;
 import com.iclass.video.dto.response.video.VideoSimpleDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,6 +29,7 @@ public class DeviceAuthResponseDTO {
     private String companyName;
     private DeviceConfig config;
     private List<VideoSimpleDTO > playlist;
+    private List<AdvertisementSimpleDTO> advertisements;
     private LocalDateTime lastSync;
 
     @Data

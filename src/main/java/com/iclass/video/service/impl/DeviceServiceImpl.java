@@ -54,6 +54,7 @@ public class DeviceServiceImpl implements DeviceService {
     private final PendingSyncEventRepository pendingSyncEventRepository;
     private final ApplicationEventPublisher eventPublisher;
     private final EntityManager entityManager;
+    private final AreaAdvertisementRepository areaAdvertisementRepository;
 
     @Value("${app.default-password}")
     private String defaultPassword;
@@ -287,12 +288,14 @@ public class DeviceServiceImpl implements DeviceService {
         Boolean loopPlaylist = branchConfigService.getConfigValueAsBoolean(branchId, "device.loop.playlist");
 
         List<AreaVideo> areaVideos = areaVideoRepository.findByAreaWithVideos(areaId);
+        List<AreaAdvertisement> areaAdvertisements = areaAdvertisementRepository.findVigentesByAreaId(areaId);
 
         device.setLastSync(LocalDateTime.now());
         deviceRepository.save(device);
 
         return deviceMapper.toSyncResponseDTO(
                 areaVideos,
+                areaAdvertisements,
                 volume,
                 syncInterval,
                 autoPlay,
@@ -337,12 +340,15 @@ public class DeviceServiceImpl implements DeviceService {
                 )
         );
 
+        Integer areaId = currentAssignment.getArea().getId();
         List<AreaVideo> areaVideos = areaVideoRepository.findByAreaWithVideos(currentAssignment.getArea().getId());
+        List<AreaAdvertisement> areaAdvertisements = areaAdvertisementRepository.findVigentesByAreaId(areaId);
 
         return deviceMapper.toAuthResponseDTO(
                 device,
                 currentAssignment,
                 areaVideos,
+                areaAdvertisements,
                 token,
                 volume,
                 syncInterval,
