@@ -18,6 +18,8 @@ public class BranchResponseDTO {
     private String name;
     private String direction;
     private String phone;
+    private Double latitude;
+    private Double longitude;
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

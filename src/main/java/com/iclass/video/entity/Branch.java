@@ -31,6 +31,12 @@ public class Branch {
     @Column(name = "phone", length = 9)
     private String phone;
 
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
     @Column(name = "is_active")
     private Boolean isActive;
 

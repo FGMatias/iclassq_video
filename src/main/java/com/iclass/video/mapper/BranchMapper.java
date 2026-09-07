@@ -24,6 +24,8 @@ public class BranchMapper {
                 .name(dto.getName())
                 .direction(dto.getDirection())
                 .phone(dto.getPhone())
+                .latitude(dto.getLatitude())
+                .longitude(dto.getLongitude())
                 .isActive(true)
                 .build();
     }
@@ -32,6 +34,8 @@ public class BranchMapper {
         if (dto.getName() != null) branch.setName(dto.getName());
         if (dto.getDirection() != null) branch.setDirection(dto.getDirection());
         if (dto.getPhone() != null) branch.setPhone(dto.getPhone());
+        if (dto.getLatitude() != null) branch.setLatitude(dto.getLatitude());
+        if (dto.getLongitude() != null) branch.setLongitude(dto.getLongitude());
         if (dto.getIsActive() != null) branch.setIsActive(dto.getIsActive());
     }
 
@@ -43,6 +47,8 @@ public class BranchMapper {
                 .name(branch.getName())
                 .direction(branch.getDirection())
                 .phone(branch.getPhone())
+                .latitude(branch.getLatitude())
+                .longitude(branch.getLongitude())
                 .isActive(branch.getIsActive())
                 .createdAt(branch.getCreatedAt())
                 .updatedAt(branch.getUpdatedAt())
@@ -63,6 +69,8 @@ public class BranchMapper {
                 .name(branch.getName())
                 .direction(branch.getDirection())
                 .phone(branch.getPhone())
+                .latitude(branch.getLatitude())
+                .longitude(branch.getLongitude())
                 .isActive(branch.getIsActive())
                 .createdAt(branch.getCreatedAt())
                 .updatedAt(branch.getUpdatedAt())

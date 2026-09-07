@@ -23,6 +23,8 @@ public class BranchDetailDTO {
     private String name;
     private String direction;
     private String phone;
+    private Double latitude;
+    private Double longitude;
     private Boolean isActive;
     private List<UserResponseDTO> administrators;
     private List<AreaResponseDTO> areas;

@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface BranchRepository extends JpaRepository<Branch, Integer> {
     Boolean existsByName(String name);
+    boolean existsByNameAndCompanyId(String name, Integer companyId);
     List<Branch> findByCompanyId(Integer companyId);
 }

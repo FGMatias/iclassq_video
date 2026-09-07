@@ -65,7 +65,7 @@ public class BranchServiceImpl implements BranchService {
     @Override
     @Transactional
     public BranchResponseDTO create(CreateBranchDTO dto) {
-        if (branchRepository.existsByName(dto.getName())) {
+        if (branchRepository.existsByNameAndCompanyId(dto.getName(), dto.getCompanyId())) {
             throw new DuplicateEntityException("Sucursal", "nombre", dto.getName());
         }
 
@@ -85,7 +85,7 @@ public class BranchServiceImpl implements BranchService {
                 .orElseThrow(() -> new ResourceNotFoundException("Sucursal", id));
 
         if (dto.getName() != null && !dto.getName().equals(branch.getName())) {
-            if (branchRepository.existsByName(dto.getName())) {
+            if (branchRepository.existsByNameAndCompanyId(dto.getName(), branch.getCompany().getId())) {
                 throw new DuplicateEntityException("Sucursal", "nombre", dto.getName());
             }
         }

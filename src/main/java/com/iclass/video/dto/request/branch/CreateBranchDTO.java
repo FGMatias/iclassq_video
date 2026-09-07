@@ -24,4 +24,7 @@ public class CreateBranchDTO {
 
     @Pattern(regexp = "^[0-9]{9,20}$")
     private String phone;
+
+    private Double latitude;
+    private Double longitude;
 }
