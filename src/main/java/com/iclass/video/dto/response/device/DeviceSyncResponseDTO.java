@@ -1,5 +1,6 @@
 package com.iclass.video.dto.response.device;
 
+import com.iclass.video.dto.response.advertisement.AdvertisementSimpleDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +18,7 @@ import java.util.List;
 public class DeviceSyncResponseDTO {
     private LocalDateTime serverTime;
     private List<VideoSyncInfo> playlist;
-    private List<AdvertisementSyncInfo> advertisements;
+    private List<AdvertisementSimpleDTO> advertisements;
     private DeviceConfigInfo config;
     private List<EventInfo> pendingEvents;
 
@@ -34,21 +35,6 @@ public class DeviceSyncResponseDTO {
         private Integer orden;
         private Long fileSize;
         private String checksum;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class AdvertisementSyncInfo {
-        private Integer id;
-        private String title;
-        private String description;
-        private LocalDate eventDate;
-        private LocalTime eventTime;
-        private LocalDate startDate;
-        private LocalDate endDate;
-        private Integer orden;
     }
 
     @Data

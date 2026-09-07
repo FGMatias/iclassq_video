@@ -136,19 +136,7 @@ public class DeviceMapper {
                         .build())
                 .collect(Collectors.toList());
 
-        List<AdvertisementSimpleDTO> advertisements = areaAdvertisements.stream()
-                .sorted(Comparator.comparing(AreaAdvertisement::getOrden))
-                .map(aa -> AdvertisementSimpleDTO.builder()
-                        .id(aa.getAdvertisement().getId())
-                        .title(aa.getAdvertisement().getTitle())
-                        .description(aa.getAdvertisement().getDescription())
-                        .eventDate(aa.getAdvertisement().getEventDate())
-                        .eventTime(aa.getAdvertisement().getEventTime())
-                        .startDate(aa.getStartDate())
-                        .endDate(aa.getEndDate())
-                        .orden(aa.getOrden())
-                        .build())
-                .collect(Collectors.toList());
+        List<AdvertisementSimpleDTO> advertisements = buildAdvertisementList(areaAdvertisements);
 
         return DeviceAuthResponseDTO.builder()
                 .token(token)
@@ -163,6 +151,9 @@ public class DeviceMapper {
                 .branchName(branch.getName())
                 .companyId(company.getId())
                 .companyName(company.getName())
+                .companyLogo(company.getLogo())
+                .branchLatitude(branch.getLatitude())
+                .branchLongitude(branch.getLongitude())
                 .config(DeviceAuthResponseDTO.DeviceConfig.builder()
                         .autoSyncInterval(syncInterval)
                         .autoPlay(autoPlay)
@@ -213,19 +204,7 @@ public class DeviceMapper {
                         .build())
                 .collect(Collectors.toList());
 
-        List<DeviceSyncResponseDTO.AdvertisementSyncInfo> advertisements = areaAdvertisements.stream()
-                .sorted(Comparator.comparing(AreaAdvertisement::getOrden))
-                .map(aa -> DeviceSyncResponseDTO.AdvertisementSyncInfo.builder()
-                        .id(aa.getAdvertisement().getId())
-                        .title(aa.getAdvertisement().getTitle())
-                        .description(aa.getAdvertisement().getDescription())
-                        .eventDate(aa.getAdvertisement().getEventDate())
-                        .eventTime(aa.getAdvertisement().getEventTime())
-                        .startDate(aa.getStartDate())
-                        .endDate(aa.getEndDate())
-                        .orden(aa.getOrden())
-                        .build())
-                .collect(Collectors.toList());
+        List<AdvertisementSimpleDTO> advertisements = buildAdvertisementList(areaAdvertisements);
 
         DeviceSyncResponseDTO.DeviceConfigInfo config = DeviceSyncResponseDTO.DeviceConfigInfo.builder()
                 .autoSyncInterval(syncInterval)
@@ -250,6 +229,24 @@ public class DeviceMapper {
                 .config(config)
                 .pendingEvents(events)
                 .build();
+    }
+
+    private List<AdvertisementSimpleDTO> buildAdvertisementList(List<AreaAdvertisement> areaAdvertisements) {
+        return areaAdvertisements.stream()
+                .sorted(Comparator.comparing(AreaAdvertisement::getOrden))
+                .map(aa -> AdvertisementSimpleDTO.builder()
+                        .id(aa.getAdvertisement().getId())
+                        .areaAdvertisementId(aa.getId())
+                        .title(aa.getAdvertisement().getTitle())
+                        .description(aa.getAdvertisement().getDescription())
+                        .eventDate(aa.getAdvertisement().getEventDate())
+                        .eventTime(aa.getAdvertisement().getEventTime())
+                        .startDate(aa.getStartDate())
+                        .endDate(aa.getEndDate())
+                        .isActive(aa.getAdvertisement().getIsActive())
+                        .orden(aa.getOrden())
+                        .build())
+                .collect(Collectors.toList());
     }
 
     private String buildEventMessage(PendingSyncEvent event) {

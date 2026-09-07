@@ -27,6 +27,9 @@ public class DeviceAuthResponseDTO {
     private String branchName;
     private Integer companyId;
     private String companyName;
+    private String companyLogo;
+    private Double branchLatitude;
+    private Double branchLongitude;
     private DeviceConfig config;
     private List<VideoSimpleDTO > playlist;
     private List<AdvertisementSimpleDTO> advertisements;
