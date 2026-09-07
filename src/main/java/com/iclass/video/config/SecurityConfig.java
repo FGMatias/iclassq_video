@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/user/auth/**").permitAll()
                         .requestMatchers("/api/device/auth/**").permitAll()
                         .requestMatchers("/api/video/*/thumbnail").permitAll()
+                        .requestMatchers("/api/company/*/logo").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .anyRequest().authenticated()
                 )

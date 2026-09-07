@@ -3,14 +3,17 @@ package com.iclass.video.controller;
 import com.iclass.video.dto.request.company.CreateCompanyDTO;
 import com.iclass.video.dto.request.company.UpdateCompanyDTO;
 import com.iclass.video.dto.response.company.CompanyDetailDTO;
+import com.iclass.video.dto.response.company.CompanyLogoUploadResponseDTO;
 import com.iclass.video.dto.response.company.CompanyResponseDTO;
 import com.iclass.video.service.CompanyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -39,6 +42,20 @@ public class CompanyController {
     public ResponseEntity<CompanyDetailDTO> detail(@PathVariable Integer id) {
         CompanyDetailDTO response = companyService.detail(id);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{id}/logo")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA')")
+    public ResponseEntity<CompanyLogoUploadResponseDTO> uploadLogo(
+            @PathVariable Integer id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        return ResponseEntity.ok(companyService.uploadLogo(id, file));
+    }
+
+    @GetMapping("/{id}/logo")
+    public ResponseEntity<Resource> getLogo(@PathVariable Integer id) {
+        return companyService.getLogo(id);
     }
 
     @PostMapping
