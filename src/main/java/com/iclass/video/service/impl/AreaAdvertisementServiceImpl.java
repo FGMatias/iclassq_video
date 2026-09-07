@@ -69,6 +69,10 @@ public class AreaAdvertisementServiceImpl implements AreaAdvertisementService {
         Area area = areaRepository.findById(dto.getAreaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Área", dto.getAreaId()));
 
+        if (!Boolean.TRUE.equals(advertisement.getIsActive())) {
+            throw new BadRequestException("No se puede asignar un anuncio desactivado");
+        }
+
         Integer advertisementCompanyId = advertisement.getCompany().getId();
         Integer areaCompanyId = area.getBranch().getCompany().getId();
 
@@ -136,6 +140,12 @@ public class AreaAdvertisementServiceImpl implements AreaAdvertisementService {
             if (!advertisement.getCompany().getId().equals(areaCompanyId)) {
                 throw new BadRequestException(
                         "El anuncio '" + advertisement.getTitle() + "' no pertenece a la empresa del área"
+                );
+            }
+
+            if (!Boolean.TRUE.equals(advertisement.getIsActive())) {
+                throw new BadRequestException(
+                        "El anuncio '" + advertisement.getTitle() + "' está desactivado y no puede asignarse"
                 );
             }
         }

@@ -14,6 +14,7 @@ import java.time.LocalTime;
 @Builder
 public class AdvertisementSimpleDTO {
     private Integer id;
+    private Integer areaAdvertisementId;
     private String title;
     private String description;
     private LocalDate eventDate;

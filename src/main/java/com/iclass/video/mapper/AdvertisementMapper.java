@@ -60,6 +60,7 @@ public class AdvertisementMapper {
         Advertisement adv = areaAdvertisement.getAdvertisement();
         return AdvertisementSimpleDTO.builder()
                 .id(adv.getId())
+                .areaAdvertisementId(areaAdvertisement.getId())
                 .title(adv.getTitle())
                 .description(adv.getDescription())
                 .eventDate(adv.getEventDate())

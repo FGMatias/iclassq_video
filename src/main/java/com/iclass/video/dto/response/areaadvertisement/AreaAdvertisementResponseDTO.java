@@ -19,6 +19,7 @@ public class AreaAdvertisementResponseDTO {
     private String advertisementTitle;
     private LocalDate eventDate;
     private LocalTime eventTime;
+    private Boolean advertisementIsActive;
     private Integer areaId;
     private String areaName;
     private LocalDate startDate;

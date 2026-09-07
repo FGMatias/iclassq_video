@@ -19,7 +19,6 @@ public class SyncAreaAdvertisementDTO {
 
         private LocalDate startDate;
         private LocalDate endDate;
-        private Boolean isActive = true;
         private Integer orden;
     }
 }

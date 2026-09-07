@@ -29,12 +29,14 @@ public class AreaAdvertisementMapper {
     }
 
     public AreaAdvertisementResponseDTO toResponseDTO(AreaAdvertisement areaAdvertisement) {
+        Advertisement adv = areaAdvertisement.getAdvertisement();
         return AreaAdvertisementResponseDTO.builder()
                 .id(areaAdvertisement.getId())
-                .advertisementId(areaAdvertisement.getAdvertisement().getId())
-                .advertisementTitle(areaAdvertisement.getAdvertisement().getTitle())
-                .eventDate(areaAdvertisement.getAdvertisement().getEventDate())
-                .eventTime(areaAdvertisement.getAdvertisement().getEventTime())
+                .advertisementId(adv.getId())
+                .advertisementTitle(adv.getTitle())
+                .eventDate(adv.getEventDate())
+                .eventTime(adv.getEventTime())
+                .advertisementIsActive(adv.getIsActive())
                 .areaId(areaAdvertisement.getArea().getId())
                 .areaName(areaAdvertisement.getArea().getName())
                 .startDate(areaAdvertisement.getStartDate())
