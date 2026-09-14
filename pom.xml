@@ -101,7 +101,7 @@
             <artifactId>jave-nativebin-win64</artifactId>
             <version>3.5.0</version>
         </dependency>
-	</dependencies>
+    </dependencies>
 
 	<build>
 		<plugins>
