@@ -2,6 +2,9 @@ package com.iclass.video.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,6 +12,8 @@ import java.time.LocalTime;
 
 @Entity
 @Table(name = "advertisement")
+@FilterDef(name = "tenantFilter", parameters = @ParamDef(name = "compamyId", type = Integer.class))
+@Filter(name = "tenantFilter", condition = "companyId = :companyId")
 @Getter
 @Setter
 @NoArgsConstructor

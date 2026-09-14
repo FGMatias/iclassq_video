@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface AdvertisementRepository extends JpaRepository<Advertisement, Integer> {
     List<Advertisement> findByCompany_Id(Integer companyId);
+    boolean existsByIdAndCompany_Id(Integer id, Integer companyId);
 }

@@ -9,10 +9,12 @@ import com.iclass.video.entity.Video;
 import com.iclass.video.event.PlayListChangedEvent;
 import com.iclass.video.exception.BadRequestException;
 import com.iclass.video.exception.ResourceNotFoundException;
+import com.iclass.video.exception.UnauthorizedException;
 import com.iclass.video.mapper.VideoMapper;
 import com.iclass.video.repository.AreaVideoRepository;
 import com.iclass.video.repository.CompanyRepository;
 import com.iclass.video.repository.VideoRepository;
+import com.iclass.video.security.SecurityUtils;
 import com.iclass.video.service.SystemConfigService;
 import com.iclass.video.service.VideoService;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +61,14 @@ public class VideoServiceImpl implements VideoService {
     private final SystemConfigService systemConfigService;
     private final VideoMapper videoMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final SecurityUtils securityUtils;
+
+    private void assertCompanyAccess(Video video) {
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !video.getCompany().getId().equals(scopedCompanyId)) {
+            throw new UnauthorizedException("No tiene acceso a este video");
+        }
+    }
 
     @Override
     @Transactional
@@ -208,7 +218,10 @@ public class VideoServiceImpl implements VideoService {
     @Override
     @Transactional(readOnly = true)
     public List<VideoResponseDTO> findAll() {
-        List<Video> videos = videoRepository.findAll();
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        List<Video> videos = scopedCompanyId != null
+            ? videoRepository.findByCompany_Id(scopedCompanyId)
+            : videoRepository.findAll();
         return videoMapper.toResponseDTOList(videos);
     }
 
@@ -217,6 +230,11 @@ public class VideoServiceImpl implements VideoService {
     public List<VideoResponseDTO> findByCompany(Integer companyId) {
         if (!companyRepository.existsById(companyId)) {
             throw new ResourceNotFoundException("Empresa", companyId);
+        }
+
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !scopedCompanyId.equals(companyId)) {
+            throw new UnauthorizedException("No tiene acceso a los videos de esta empresa");
         }
 
         List<Video> videos = videoRepository.findByCompany_Id(companyId);
@@ -228,6 +246,7 @@ public class VideoServiceImpl implements VideoService {
     public VideoResponseDTO findById(Integer id) {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Video", id));
+        assertCompanyAccess(video);
         return videoMapper.toResponseDTO(video);
     }
 
@@ -236,6 +255,8 @@ public class VideoServiceImpl implements VideoService {
     public VideoResponseDTO update(Integer id, UpdateVideoDTO dto) {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Video", id));
+
+        assertCompanyAccess(video);
 
         if (dto.getName() != null && !dto.getName().isBlank()) {
             video.setName(dto.getName());
@@ -265,6 +286,8 @@ public class VideoServiceImpl implements VideoService {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Video", id));
 
+        assertCompanyAccess(video);
+
         List<Integer> affectedAreaIds = areaVideoRepository.findAreaIdsByVideoId(id);
 
         deleteVideoDirectory(video);
@@ -283,6 +306,7 @@ public class VideoServiceImpl implements VideoService {
     public void activate(Integer id) {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Video", id));
+        assertCompanyAccess(video);
         video.setIsActive(true);
         videoRepository.save(video);
         log.info("Video activado: id={}", id);
@@ -293,6 +317,7 @@ public class VideoServiceImpl implements VideoService {
     public void deactivate(Integer id) {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Video", id));
+        assertCompanyAccess(video);
         video.setIsActive(false);
         videoRepository.save(video);
         log.info("Video desactivado: id={}", id);

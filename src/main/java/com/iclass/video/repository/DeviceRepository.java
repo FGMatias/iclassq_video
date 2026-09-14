@@ -25,4 +25,8 @@ public interface DeviceRepository extends JpaRepository<Device, Integer> {
     Optional<Device> findActiveByUsername(String username);
 
     List<Device> findByBranchId(Integer branchId);
+
+    boolean existsByIdAndBranch_Company_Id(Integer id, Integer companyId);
+
+    List<Device> findByBranch_Company_Id(Integer companyId);
 }

@@ -20,6 +20,7 @@ import com.iclass.video.exception.ResourceNotFoundException;
 import com.iclass.video.mapper.DeviceMapper;
 import com.iclass.video.repository.*;
 import com.iclass.video.security.JwtService;
+import com.iclass.video.security.SecurityUtils;
 import com.iclass.video.service.BranchConfigService;
 import com.iclass.video.service.DeviceService;
 import jakarta.persistence.EntityManager;
@@ -55,14 +56,25 @@ public class DeviceServiceImpl implements DeviceService {
     private final ApplicationEventPublisher eventPublisher;
     private final EntityManager entityManager;
     private final AreaAdvertisementRepository areaAdvertisementRepository;
+    private final SecurityUtils securityUtils;
 
     @Value("${app.default-password}")
     private String defaultPassword;
 
+    private void assertCompanyAccess(Device device) {
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !device.getBranch().getCompany().getId().equals(scopedCompanyId)) {
+            throw new UnauthorizedException("No tiene acceso a este dispositivo");
+        }
+    }
+
     @Override
     @Transactional(readOnly = true)
     public List<DeviceInfoDTO> findAll() {
-        List<Device> devices = deviceRepository.findAll();
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        List<Device> devices = scopedCompanyId != null
+                ? deviceRepository.findByBranch_Company_Id(scopedCompanyId)
+                : deviceRepository.findAll();
         return devices.stream()
                 .map(deviceMapper::toDeviceInfo)
                 .toList();
@@ -73,6 +85,11 @@ public class DeviceServiceImpl implements DeviceService {
     public List<DeviceInfoDTO> findByAreaId(Integer areaId) {
         if (!areaRepository.existsById(areaId)) {
             throw new ResourceNotFoundException("Area", areaId);
+        }
+
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !areaRepository.existsByIdAndBranch_Company_Id(areaId, scopedCompanyId)) {
+            throw new UnauthorizedException("No tiene acceso a esta área");
         }
 
         List<DeviceArea> assignments = deviceAreaRepository.findCurrentByAreaId(areaId);
@@ -86,6 +103,11 @@ public class DeviceServiceImpl implements DeviceService {
     public List<DeviceInfoDTO> findByBranchId(Integer branchId) {
         if (!branchRepository.existsById(branchId)) {
             throw new ResourceNotFoundException("Sucursal", branchId);
+        }
+
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !areaRepository.existsByIdAndBranch_Company_Id(areaId, scopedCompanyId)) {
+            throw new UnauthorizedException("No tiene acceso a esta área");
         }
 
         List<DeviceArea> assignments = deviceAreaRepository.findCurrentByBranchId(branchId);
@@ -133,6 +155,8 @@ public class DeviceServiceImpl implements DeviceService {
         Device device = deviceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Dispositivo", id));
 
+        assertCompanyAccess(device);
+
         if (dto.getDeviceUsername() != null && !dto.getDeviceUsername().equals(device.getDeviceUsername())) {
             if (deviceRepository.existsByDeviceUsername(dto.getDeviceUsername())) {
                 throw new DuplicateEntityException("Dispositivo", "username", dto.getDeviceUsername());
@@ -169,7 +193,7 @@ public class DeviceServiceImpl implements DeviceService {
     public void activate(Integer id) {
         Device device = deviceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Dispositivo", id));
-
+        assertCompanyAccess(device);
         device.setIsActive(true);
         deviceRepository.save(device);
     }
@@ -179,7 +203,7 @@ public class DeviceServiceImpl implements DeviceService {
     public void deactivate(Integer id) {
         Device device = deviceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Dispositivo", id));
-
+        assertCompanyAccess(device);
         device.setIsActive(false);
         deviceRepository.save(device);
 
@@ -191,6 +215,7 @@ public class DeviceServiceImpl implements DeviceService {
     public void reassign(Integer id, DeviceAssignAreaDTO dto, Integer adminUserId) {
         Device device = deviceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Dispositivo", id));
+        assertCompanyAccess(device);
 
         Area newArea = areaRepository.findById(dto.getAreaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Área", dto.getAreaId()));

@@ -8,15 +8,16 @@ import com.iclass.video.dto.response.area.AreaResponseDTO;
 import com.iclass.video.entity.*;
 import com.iclass.video.exception.DuplicateEntityException;
 import com.iclass.video.exception.ResourceNotFoundException;
+import com.iclass.video.exception.UnauthorizedException;
 import com.iclass.video.mapper.AdvertisementMapper;
 import com.iclass.video.mapper.AreaMapper;
 import com.iclass.video.repository.*;
+import com.iclass.video.security.SecurityUtils;
 import com.iclass.video.service.AreaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -29,11 +30,22 @@ public class AreaServiceImpl implements AreaService {
     private final AreaMapper areaMapper;
     private final AreaAdvertisementRepository areaAdvertisementRepository;
     private final AdvertisementMapper advertisementMapper;
+    private final SecurityUtils securityUtils;
+
+    private void assertCompanyAccess(Area area) {
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !area.getBranch().getCompany().getId().equals(scopedCompanyId)) {
+            throw new UnauthorizedException("No tiene acceso a esta área");
+        }
+    }
 
     @Override
     @Transactional(readOnly = true)
     public List<AreaResponseDTO> findAll() {
-        List<Area> areas = areaRepository.findAll();
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        List<Area> areas = scopedCompanyId != null
+                ? areaRepository.findByBranch_Company_Id(scopedCompanyId)
+                : areaRepository.findAll();
         return areaMapper.toResponseDTOList(areas);
     }
 
@@ -43,7 +55,10 @@ public class AreaServiceImpl implements AreaService {
         if (!branchRepository.existsById(branchId)) {
             throw new ResourceNotFoundException("Sucursal", branchId);
         }
-
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !branchRepository.existsByIdAndCompany_Id(branchId, scopedCompanyId)) {
+            throw new UnauthorizedException("No tiene acceso a esta sucursal");
+        }
         List<Area> areas = areaRepository.findByBranchId(branchId);
         return areaMapper.toResponseDTOList(areas);
     }
@@ -53,7 +68,7 @@ public class AreaServiceImpl implements AreaService {
     public AreaResponseDTO findById(Integer id) {
         Area area = areaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Area", id));
-
+        assertCompanyAccess(area);
         return areaMapper.toResponseDTO(area);
     }
 
@@ -67,9 +82,13 @@ public class AreaServiceImpl implements AreaService {
         Branch branch = branchRepository.findById(dto.getBranchId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sucursal", dto.getBranchId()));
 
+        Integer scopedCompanyId = securityUtils.getScopedCompanyId();
+        if (scopedCompanyId != null && !branch.getCompany().getId().equals(scopedCompanyId)) {
+            throw new UnauthorizedException("No tiene acceso a esta sucursal");
+        }
+
         Area area = areaMapper.toEntity(dto, branch);
         Area savedArea = areaRepository.save(area);
-
         return areaMapper.toResponseDTO(savedArea);
     }
 
@@ -78,6 +97,7 @@ public class AreaServiceImpl implements AreaService {
     public AreaResponseDTO update(Integer id, UpdateAreaDTO dto) {
         Area area = areaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Area", id));
+        assertCompanyAccess(area);
 
         if (dto.getName() != null && !dto.getName().equals(area.getName())) {
             if (areaRepository.existsByNameIgnoreCaseAndBranchId(dto.getName(), area.getBranch().getId())) {
@@ -86,9 +106,7 @@ public class AreaServiceImpl implements AreaService {
         }
 
         areaMapper.updateEntity(area, dto);
-
         Area updatedArea = areaRepository.save(area);
-
         return areaMapper.toResponseDTO(updatedArea);
     }
 
@@ -97,6 +115,7 @@ public class AreaServiceImpl implements AreaService {
     public AreaDetailDTO detail(Integer id) {
         Area area = areaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Area", id));
+        assertCompanyAccess(area);
 
         List<AreaVideo> areaVideos = areaVideoRepository.findByAreaWithVideos(id);
         List<DeviceArea> currentDevices = deviceAreaRepository.findCurrentByAreaId(id);
@@ -109,11 +128,10 @@ public class AreaServiceImpl implements AreaService {
     @Override
     @Transactional
     public void delete(Integer id) {
-        if (!areaRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Area", id);
-        }
-
-        areaRepository.deleteById(id);
+        Area area = areaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Area", id));
+        assertCompanyAccess(area);
+        areaRepository.delete(area);
     }
 
     @Override
@@ -121,7 +139,7 @@ public class AreaServiceImpl implements AreaService {
     public void activate(Integer id) {
         Area area = areaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Area", id));
-
+        assertCompanyAccess(area);
         area.setIsActive(true);
         areaRepository.save(area);
     }
@@ -131,7 +149,7 @@ public class AreaServiceImpl implements AreaService {
     public void deactivate(Integer id) {
         Area area = areaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Area", id));
-
+        assertCompanyAccess(area);
         area.setIsActive(false);
         areaRepository.save(area);
     }

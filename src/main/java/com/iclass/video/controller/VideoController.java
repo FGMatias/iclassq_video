@@ -59,21 +59,24 @@ public class VideoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @videoSecurity.canAccess(#id)")
     public ResponseEntity<VideoResponseDTO> findById(@PathVariable Integer id) {
         VideoResponseDTO response = videoService.findById(id);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/company/{companyId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @videoSecurity.canAccessCompany(#companyId)")
     public ResponseEntity<List<VideoResponseDTO>> findByCompany(@PathVariable Integer companyId) {
         List<VideoResponseDTO> response = videoService.findByCompany(companyId);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @videoSecurity.canAccess(#id)")
     public ResponseEntity<VideoResponseDTO> update(
             @PathVariable Integer id,
             @RequestBody @Valid UpdateVideoDTO dto
@@ -90,7 +93,8 @@ public class VideoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA') " +
+            "and @videoSecurity.canAccess(#id)")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         Integer userId = securityUtils.getCurrentUserId();
         videoService.delete(id, userId);
@@ -98,14 +102,16 @@ public class VideoController {
     }
 
     @PutMapping("/{id}/activate")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA') " +
+            "and @videoSecurity.canAccess(#id)")
     public ResponseEntity<Void> activate(@PathVariable Integer id) {
         videoService.activate(id);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{id}/deactivate")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA') " +
+            "and @videoSecurity.canAccess(#id)")
     public ResponseEntity<Void> deactivate(@PathVariable Integer id) {
         videoService.deactivate(id);
         return ResponseEntity.ok().build();

@@ -21,42 +21,43 @@ public class BranchController {
     private final BranchService branchService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and (#companyId == null or @branchSecurity.canAccessCompany(#companyId))")
     public ResponseEntity<List<BranchResponseDTO>> findAll(@RequestParam(required = false) Integer companyId) {
-        List<BranchResponseDTO> response;
-
-        if (companyId != null) {
-            response = branchService.findByCompanyId(companyId);
-        } else {
-            response = branchService.findAll();
-        }
+        List<BranchResponseDTO> response = companyId != null
+                ? branchService.findByCompanyId(companyId)
+                : branchService.findAll();
 
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @branchSecurity.canAccess(#id)")
     public ResponseEntity<BranchResponseDTO> findById(@PathVariable Integer id) {
         BranchResponseDTO response = branchService.findById(id);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}/detail")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @branchSecurity.canAccess(#id)")
     public ResponseEntity<BranchDetailDTO> detail(@PathVariable Integer id) {
         BranchDetailDTO response = branchService.detail(id);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @branchSecurity.canCreateInCompany(#dto)")
     public ResponseEntity<BranchResponseDTO> create(@RequestBody @Valid CreateBranchDTO dto) {
         BranchResponseDTO response = branchService.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @branchSecurity.canAccess(#id)")
     public ResponseEntity<BranchResponseDTO> update(
             @PathVariable Integer id,
             @RequestBody @Valid UpdateBranchDTO dto
@@ -66,21 +67,24 @@ public class BranchController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @branchSecurity.canAccess(#id)")
     public ResponseEntity<BranchResponseDTO> delete(@PathVariable Integer id) {
         branchService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/activate")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @branchSecurity.canAccess(#id)")
     public ResponseEntity<Void> activate(@PathVariable Integer id) {
         branchService.activate(id);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{id}/deactivate")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @branchSecurity.canAccess(#id)")
     public ResponseEntity<Void> deactivate(@PathVariable Integer id) {
         branchService.deactivate(id);
         return ResponseEntity.ok().build();

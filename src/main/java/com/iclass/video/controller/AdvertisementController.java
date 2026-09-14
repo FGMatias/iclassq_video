@@ -26,25 +26,29 @@ public class AdvertisementController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @advertisementSecurity.canAccess(#id)")
     public ResponseEntity<AdvertisementResponseDTO> findById(@PathVariable Integer id) {
         return ResponseEntity.ok(advertisementService.findById(id));
     }
 
     @GetMapping("/company/{companyId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @advertisementSecurity.canAccessCompany(#companyId)")
     public ResponseEntity<List<AdvertisementResponseDTO>> findByCompany(@PathVariable Integer companyId) {
         return ResponseEntity.ok(advertisementService.findByCompany(companyId));
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @advertisementSecurity.canAccessCompany(#dto.companyId)")
     public ResponseEntity<AdvertisementResponseDTO> create(@RequestBody @Valid CreateAdvertisementDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(advertisementService.create(dto));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @advertisementSecurity.canAccess(#id)")
     public ResponseEntity<AdvertisementResponseDTO> update(
             @PathVariable Integer id,
             @RequestBody @Valid UpdateAdvertisementDTO dto
@@ -53,21 +57,24 @@ public class AdvertisementController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @advertisementSecurity.canAccess(#id)")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         advertisementService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/activate")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @advertisementSecurity.canAccess(#id)")
     public ResponseEntity<Void> activate(@PathVariable Integer id) {
         advertisementService.activate(id);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{id}/deactivate")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @advertisementSecurity.canAccess(#id)")
     public ResponseEntity<Void> deactivate(@PathVariable Integer id) {
         advertisementService.deactivate(id);
         return ResponseEntity.ok().build();

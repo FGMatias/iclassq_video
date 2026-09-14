@@ -4,6 +4,7 @@ import com.iclass.video.dto.request.areaadvertisement.CreateAreaAdvertisementDTO
 import com.iclass.video.dto.request.areaadvertisement.SyncAreaAdvertisementDTO;
 import com.iclass.video.dto.request.areaadvertisement.UpdateAreaAdvertisementDTO;
 import com.iclass.video.dto.response.areaadvertisement.AreaAdvertisementResponseDTO;
+import com.iclass.video.exception.BadRequestException;
 import com.iclass.video.security.SecurityUtils;
 import com.iclass.video.service.AreaAdvertisementService;
 import jakarta.validation.Valid;
@@ -23,7 +24,9 @@ public class AreaAdvertisementController {
     private final SecurityUtils securityUtils;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and (#areaId == null or @areaAdvertisementSecurity.canAccessArea(#areaId)) " +
+            "and (#branchId == null or @areaAdvertisementSecurity.canAccessBranch(#branchId))")
     public ResponseEntity<List<AreaAdvertisementResponseDTO>> findAll(
             @RequestParam(required = false) Integer areaId,
             @RequestParam(required = false) Integer branchId
@@ -35,14 +38,15 @@ public class AreaAdvertisementController {
         } else if (branchId != null) {
             response = areaAdvertisementService.findByBranch(branchId);
         } else {
-            throw new com.iclass.video.exception.BadRequestException("Debe indicar areaId o branchId");
+            throw new BadRequestException("Debe indicar areaId o branchId");
         }
 
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/area/{areaId}/sync")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @areaAdvertisementSecurity.canAccessArea(#areaId)")
     public ResponseEntity<Void> sync(
             @PathVariable Integer areaId,
             @RequestBody @Valid SyncAreaAdvertisementDTO dto
@@ -53,7 +57,8 @@ public class AreaAdvertisementController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @areaAdvertisementSecurity.canAssignToArea(#dto)")
     public ResponseEntity<AreaAdvertisementResponseDTO> create(@RequestBody @Valid CreateAreaAdvertisementDTO dto) {
         Integer userId = securityUtils.getCurrentUserId();
         AreaAdvertisementResponseDTO response = areaAdvertisementService.create(dto, userId);
@@ -61,7 +66,8 @@ public class AreaAdvertisementController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @areaAdvertisementSecurity.canAccessAssignment(#id)")
     public ResponseEntity<AreaAdvertisementResponseDTO> updateAssignment(
             @PathVariable Integer id,
             @RequestBody @Valid UpdateAreaAdvertisementDTO dto
@@ -71,7 +77,8 @@ public class AreaAdvertisementController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMINISTRADOR', 'ADMINISTRADOR_EMPRESA', 'ADMINISTRADOR_SUCURSAL') " +
+            "and @areaAdvertisementSecurity.canAccessAssignment(#id)")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         Integer userId = securityUtils.getCurrentUserId();
         areaAdvertisementService.delete(id, userId);

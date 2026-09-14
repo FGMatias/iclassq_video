@@ -11,4 +11,6 @@ public interface AreaRepository extends JpaRepository<Area, Integer> {
     Boolean existsByName(String name);
     List<Area> findByBranchId(Integer branchId);
     boolean existsByNameIgnoreCaseAndBranchId(String name, Integer branchId);
+    boolean existsByIdAndBranch_Company_Id(Integer id, Integer branchCompanyId);
+    List<Area> findByBranch_Company_Id(Integer companyId);
 }
